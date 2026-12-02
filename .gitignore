@@ -1,0 +1,8 @@
+# Archivos que se crean solos al ejecutar los programas.
+# No hace falta subirlos: cada programa los vuelve a crear.
+usuarios.txt
+usuarios.txt.tmp
+*.user
+*.suo
+bin/
+obj/
