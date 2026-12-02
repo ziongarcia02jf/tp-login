@@ -27,16 +27,16 @@
     .columnas {
       display: flex;
       flex-wrap: wrap;
-      gap: 50px;
+      gap: 30px;
       align-items: flex-start;
     }
 
     .columna {
-      min-width: 260px;
+      min-width: 220px;
     }
 
     form {
-      width: 260px;
+      width: 220px;
     }
 
     label {
@@ -88,10 +88,6 @@
       font-size: 14px;
     }
 
-    #panelAdmin {
-      margin-top: 30px;
-    }
-
     .oculto {
       display: none;
     }
@@ -136,35 +132,35 @@
         </thead>
         <tbody id="tablaUsuarios"></tbody>
       </table>
+    </div>
 
-      <!-- Solo se muestra cuando inicia sesión un administrador -->
-      <div id="panelAdmin" class="oculto">
-        <h2>Agregar usuario</h2>
+    <!-- Solo se muestra cuando inicia sesión un administrador -->
+    <div id="panelAdmin" class="columna oculto">
+      <h2>Agregar usuario</h2>
 
-        <form id="formAgregar">
-          <label>
-            Usuario
-            <input type="text" id="nuevoUsuario" maxlength="20" autocomplete="off" required>
-          </label>
+      <form id="formAgregar">
+        <label>
+          Usuario
+          <input type="text" id="nuevoUsuario" maxlength="20" autocomplete="off" required>
+        </label>
 
-          <label>
-            Contraseña
-            <input type="text" id="nuevaPassword" maxlength="100" autocomplete="off" required>
-          </label>
+        <label>
+          Contraseña
+          <input type="text" id="nuevaPassword" maxlength="100" autocomplete="off" required>
+        </label>
 
-          <label>
-            Rol
-            <select id="nuevoRol">
-              <option value="Usuario">Usuario</option>
-              <option value="Administrador">Administrador</option>
-            </select>
-          </label>
+        <label>
+          Rol
+          <select id="nuevoRol">
+            <option value="Usuario">Usuario</option>
+            <option value="Administrador">Administrador</option>
+          </select>
+        </label>
 
-          <button type="submit">Agregar</button>
-        </form>
+        <button type="submit">Agregar</button>
+      </form>
 
-        <p id="mensajeAdmin"></p>
-      </div>
+      <p id="mensajeAdmin"></p>
     </div>
   </div>
 
@@ -174,11 +170,44 @@
       a propósito, para poder verlas en la lista. En un sistema real
       las contraseñas NUNCA se guardan ni se muestran así.
     */
-    const usuarios = [
+    const USUARIOS_INICIALES = [
       { usuario: "admin", password: "admin123", rol: "Administrador" },
       { usuario: "usuario", password: "usuario123", rol: "Usuario" }
     ];
 
+    const CLAVE_GUARDADO = "usuariosLoginDemo";
+
+    // Carga los usuarios guardados en el navegador.
+    // Si todavía no hay nada guardado, usa los usuarios de prueba.
+    function cargarUsuarios() {
+      try {
+        const guardados = localStorage.getItem(CLAVE_GUARDADO);
+
+        if (guardados) {
+          const lista = JSON.parse(guardados);
+          if (Array.isArray(lista)) {
+            return lista;
+          }
+        }
+      } catch (error) {
+        // Si no se puede leer, se usan los usuarios iniciales.
+      }
+
+      return USUARIOS_INICIALES.map(function (u) {
+        return { usuario: u.usuario, password: u.password, rol: u.rol };
+      });
+    }
+
+    // Guarda la lista actual en el navegador.
+    function guardarUsuarios() {
+      try {
+        localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(usuarios));
+      } catch (error) {
+        // Si el navegador no permite guardar, la lista sigue funcionando en memoria.
+      }
+    }
+
+    let usuarios = cargarUsuarios();
     let usuarioLogueado = null;
 
     const tablaUsuarios = document.getElementById("tablaUsuarios");
@@ -273,6 +302,7 @@
       }
 
       usuarios.push({ usuario: nombre, password: password, rol: rol });
+      guardarUsuarios();
 
       document.getElementById("formAgregar").reset();
       mensajeAdmin.textContent = "Usuario agregado.";
@@ -295,11 +325,13 @@
       }
 
       usuarios.splice(indice, 1);
+      guardarUsuarios();
       mensajeAdmin.textContent = "Usuario eliminado.";
       dibujarUsuarios();
     }
 
     // Mostrar la lista al abrir la página.
+    guardarUsuarios();
     dibujarUsuarios();
   </script>
 </body>
