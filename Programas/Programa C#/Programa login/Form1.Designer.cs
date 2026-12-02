@@ -43,7 +43,8 @@
             this.label8 = new System.Windows.Forms.Label();
             this.textBox4 = new System.Windows.Forms.TextBox();
             this.label9 = new System.Windows.Forms.Label();
-            this.comboBox1 = new System.Windows.Forms.ComboBox();
+            this.radioUsuario = new System.Windows.Forms.RadioButton();
+            this.radioAdministrador = new System.Windows.Forms.RadioButton();
             this.button2 = new System.Windows.Forms.Button();
             this.button3 = new System.Windows.Forms.Button();
             this.label10 = new System.Windows.Forms.Label();
@@ -199,18 +200,29 @@
             this.label9.TabIndex = 14;
             this.label9.Text = "Rol";
             // 
-            // comboBox1
+            // radioUsuario
             // 
-            this.comboBox1.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.comboBox1.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
-            this.comboBox1.FormattingEnabled = true;
-            this.comboBox1.Items.AddRange(new object[] {
-            "Usuario",
-            "Administrador"});
-            this.comboBox1.Location = new System.Drawing.Point(840, 276);
-            this.comboBox1.Name = "comboBox1";
-            this.comboBox1.Size = new System.Drawing.Size(280, 28);
-            this.comboBox1.TabIndex = 15;
+            this.radioUsuario.AutoSize = true;
+            this.radioUsuario.Checked = true;
+            this.radioUsuario.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.radioUsuario.Location = new System.Drawing.Point(840, 278);
+            this.radioUsuario.Name = "radioUsuario";
+            this.radioUsuario.Size = new System.Drawing.Size(88, 24);
+            this.radioUsuario.TabIndex = 15;
+            this.radioUsuario.TabStop = true;
+            this.radioUsuario.Text = "Usuario";
+            this.radioUsuario.UseVisualStyleBackColor = true;
+            // 
+            // radioAdministrador
+            // 
+            this.radioAdministrador.AutoSize = true;
+            this.radioAdministrador.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.radioAdministrador.Location = new System.Drawing.Point(950, 278);
+            this.radioAdministrador.Name = "radioAdministrador";
+            this.radioAdministrador.Size = new System.Drawing.Size(142, 24);
+            this.radioAdministrador.TabIndex = 16;
+            this.radioAdministrador.Text = "Administrador";
+            this.radioAdministrador.UseVisualStyleBackColor = true;
             // 
             // button2
             // 
@@ -218,7 +230,7 @@
             this.button2.Location = new System.Drawing.Point(840, 315);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(130, 40);
-            this.button2.TabIndex = 16;
+            this.button2.TabIndex = 17;
             this.button2.Text = "agregar";
             this.button2.UseVisualStyleBackColor = true;
             this.button2.Click += new System.EventHandler(this.button2_Click);
@@ -229,7 +241,7 @@
             this.button3.Location = new System.Drawing.Point(990, 315);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(130, 40);
-            this.button3.TabIndex = 17;
+            this.button3.TabIndex = 18;
             this.button3.Text = "eliminar";
             this.button3.UseVisualStyleBackColor = true;
             this.button3.Click += new System.EventHandler(this.button3_Click);
@@ -241,7 +253,7 @@
             this.label10.Location = new System.Drawing.Point(840, 365);
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(290, 45);
-            this.label10.TabIndex = 18;
+            this.label10.TabIndex = 19;
             // 
             // label11
             // 
@@ -250,7 +262,7 @@
             this.label11.Location = new System.Drawing.Point(139, 365);
             this.label11.Name = "label11";
             this.label11.Size = new System.Drawing.Size(320, 45);
-            this.label11.TabIndex = 19;
+            this.label11.TabIndex = 20;
             // 
             // Form1
             // 
@@ -261,7 +273,8 @@
             this.Controls.Add(this.label10);
             this.Controls.Add(this.button3);
             this.Controls.Add(this.button2);
-            this.Controls.Add(this.comboBox1);
+            this.Controls.Add(this.radioAdministrador);
+            this.Controls.Add(this.radioUsuario);
             this.Controls.Add(this.label9);
             this.Controls.Add(this.textBox4);
             this.Controls.Add(this.label8);
@@ -301,7 +314,8 @@
         private System.Windows.Forms.Label label8;
         private System.Windows.Forms.TextBox textBox4;
         private System.Windows.Forms.Label label9;
-        private System.Windows.Forms.ComboBox comboBox1;
+        private System.Windows.Forms.RadioButton radioUsuario;
+        private System.Windows.Forms.RadioButton radioAdministrador;
         private System.Windows.Forms.Button button2;
         private System.Windows.Forms.Button button3;
         private System.Windows.Forms.Label label10;

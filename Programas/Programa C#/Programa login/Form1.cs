@@ -27,11 +27,6 @@ namespace Programa_login
         {
             InitializeComponent();
 
-            if (comboBox1.Items.Count > 0)
-            {
-                comboBox1.SelectedIndex = 0;
-            }
-
             CargarUsuarios();
             MostrarUsuarios();
 
@@ -158,7 +153,8 @@ namespace Programa_login
             label8.Visible = mostrar;
             textBox4.Visible = mostrar;
             label9.Visible = mostrar;
-            comboBox1.Visible = mostrar;
+            radioUsuario.Visible = mostrar;
+            radioAdministrador.Visible = mostrar;
             button2.Visible = mostrar;
             button3.Visible = mostrar;
             label10.Visible = mostrar;
@@ -220,9 +216,9 @@ namespace Programa_login
             string clave = textBox4.Text;
             string rol = "Usuario";
 
-            if (comboBox1.SelectedItem != null)
+            if (radioAdministrador.Checked)
             {
-                rol = comboBox1.SelectedItem.ToString();
+                rol = "Administrador";
             }
 
             if (nombre == "" || clave == "")
@@ -251,6 +247,7 @@ namespace Programa_login
             MostrarUsuarios();
             textBox3.Clear();
             textBox4.Clear();
+            radioUsuario.Checked = true;
             label10.Text = "Usuario agregado.";
         }
 
