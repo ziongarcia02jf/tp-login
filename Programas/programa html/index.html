@@ -6,7 +6,7 @@
   <title>Login basico</title>
 
   <style>
-    /* Sin colores: se usa el estilo y el fondo blanco predeterminado. */
+    /* Sin colores: todo usa el estilo y el fondo blanco predeterminado. */
     body {
       font-family: Arial, sans-serif;
       margin: 40px;
@@ -18,17 +18,35 @@
       margin-bottom: 20px;
     }
 
+    h2 {
+      font-size: 16px;
+      font-weight: normal;
+      margin: 0 0 10px;
+    }
+
+    .columnas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 50px;
+      align-items: flex-start;
+    }
+
+    .columna {
+      min-width: 260px;
+    }
+
     form {
-      width: 280px;
+      width: 260px;
     }
 
     label {
       display: block;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 14px;
     }
 
-    input {
+    input,
+    select {
       display: block;
       width: 100%;
       margin-top: 4px;
@@ -37,19 +55,45 @@
     }
 
     button {
-      padding: 5px 14px;
+      padding: 5px 12px;
       font-size: 14px;
       cursor: pointer;
     }
 
     input:focus,
+    select:focus,
     button:focus {
       outline: none;
     }
 
-    #mensaje {
-      margin-top: 18px;
+    table {
+      border-collapse: collapse;
       font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 4px 14px 4px 0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: normal;
+    }
+
+    #mensaje,
+    #mensajeAdmin {
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    #panelAdmin {
+      margin-top: 30px;
+    }
+
+    .oculto {
+      display: none;
     }
   </style>
 </head>
@@ -57,114 +101,206 @@
 <body>
   <h1>Login</h1>
 
-  <form id="formLogin">
-    <label>
-      Usuario
-      <input type="text" id="usuario" maxlength="20" autocomplete="off" required>
-    </label>
+  <div class="columnas">
+    <!-- LOGIN -->
+    <div class="columna">
+      <form id="formLogin">
+        <label>
+          Usuario
+          <input type="text" id="usuario" maxlength="20" autocomplete="off" required>
+        </label>
 
-    <label>
-      Contraseña
-      <input type="password" id="password" maxlength="100" required>
-    </label>
+        <label>
+          Contraseña
+          <input type="password" id="password" maxlength="100" required>
+        </label>
 
-    <button type="submit">Ingresar</button>
-  </form>
+        <button type="submit">Ingresar</button>
+      </form>
 
-  <p id="mensaje"></p>
+      <p id="mensaje"></p>
+    </div>
+
+    <!-- LISTA DE USUARIOS -->
+    <div class="columna">
+      <h2>Usuarios y contraseñas</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Contraseña</th>
+            <th>Rol</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tablaUsuarios"></tbody>
+      </table>
+
+      <!-- Solo se muestra cuando inicia sesión un administrador -->
+      <div id="panelAdmin" class="oculto">
+        <h2>Agregar usuario</h2>
+
+        <form id="formAgregar">
+          <label>
+            Usuario
+            <input type="text" id="nuevoUsuario" maxlength="20" autocomplete="off" required>
+          </label>
+
+          <label>
+            Contraseña
+            <input type="text" id="nuevaPassword" maxlength="100" autocomplete="off" required>
+          </label>
+
+          <label>
+            Rol
+            <select id="nuevoRol">
+              <option value="Usuario">Usuario</option>
+              <option value="Administrador">Administrador</option>
+            </select>
+          </label>
+
+          <button type="submit">Agregar</button>
+        </form>
+
+        <p id="mensajeAdmin"></p>
+      </div>
+    </div>
+  </div>
 
   <script>
     /*
-      Usuarios de prueba.
-      No se guarda la contraseña, solo su hash PBKDF2-SHA256 con salt.
-      admin / admin123
-      usuario / usuario123
+      Demo escolar: las contraseñas se guardan y se muestran en texto
+      a propósito, para poder verlas en la lista. En un sistema real
+      las contraseñas NUNCA se guardan ni se muestran así.
     */
     const usuarios = [
-      {
-        usuario: "admin",
-        rol: "Administrador",
-        salt: "9l1YUQk2XRAZ8GjrZsXlIw==",
-        hash: "c6UPSp/J8hkEQDAd5Xjsm9V2o/f625wq3LUTXiFIX/g="
-      },
-      {
-        usuario: "usuario",
-        rol: "Usuario",
-        salt: "NzgM/lvFglJEEJJcc9+JNQ==",
-        hash: "0eWQDUTuV8DnkqispvDZXS49dmxtZBRasbP6tKyg/7I="
-      }
+      { usuario: "admin", password: "admin123", rol: "Administrador" },
+      { usuario: "usuario", password: "usuario123", rol: "Usuario" }
     ];
 
-    // Convierte Base64 a bytes.
-    function base64ABytes(base64) {
-      const binario = atob(base64);
-      const bytes = new Uint8Array(binario.length);
-      for (let i = 0; i < binario.length; i++) {
-        bytes[i] = binario.charCodeAt(i);
-      }
-      return bytes;
+    let usuarioLogueado = null;
+
+    const tablaUsuarios = document.getElementById("tablaUsuarios");
+    const panelAdmin = document.getElementById("panelAdmin");
+    const mensaje = document.getElementById("mensaje");
+    const mensajeAdmin = document.getElementById("mensajeAdmin");
+
+    // Dibuja la lista de usuarios en la tabla.
+    function dibujarUsuarios() {
+      tablaUsuarios.innerHTML = "";
+
+      usuarios.forEach(function (u) {
+        const fila = document.createElement("tr");
+
+        const celdaUsuario = document.createElement("td");
+        celdaUsuario.textContent = u.usuario;
+
+        const celdaPassword = document.createElement("td");
+        celdaPassword.textContent = u.password;
+
+        const celdaRol = document.createElement("td");
+        celdaRol.textContent = u.rol;
+
+        const celdaAccion = document.createElement("td");
+
+        // El botón Eliminar solo lo ve el administrador.
+        if (panelAdmin.classList.contains("oculto") === false) {
+          const boton = document.createElement("button");
+          boton.type = "button";
+          boton.textContent = "Eliminar";
+          boton.addEventListener("click", function () {
+            eliminarUsuario(u.usuario);
+          });
+          celdaAccion.appendChild(boton);
+        }
+
+        fila.appendChild(celdaUsuario);
+        fila.appendChild(celdaPassword);
+        fila.appendChild(celdaRol);
+        fila.appendChild(celdaAccion);
+        tablaUsuarios.appendChild(fila);
+      });
     }
 
-    // Convierte bytes a Base64.
-    function bytesABase64(bytes) {
-      let binario = "";
-      for (let i = 0; i < bytes.length; i++) {
-        binario += String.fromCharCode(bytes[i]);
-      }
-      return btoa(binario);
-    }
-
-    // Calcula el hash PBKDF2-SHA256 de la contraseña.
-    async function calcularHash(password, saltBase64) {
-      const clave = await crypto.subtle.importKey(
-        "raw",
-        new TextEncoder().encode(password),
-        "PBKDF2",
-        false,
-        ["deriveBits"]
-      );
-
-      const bits = await crypto.subtle.deriveBits(
-        {
-          name: "PBKDF2",
-          salt: base64ABytes(saltBase64),
-          iterations: 100000,
-          hash: "SHA-256"
-        },
-        clave,
-        256
-      );
-
-      return bytesABase64(new Uint8Array(bits));
-    }
-
-    // Al enviar el formulario, verificamos usuario y contraseña.
-    document.getElementById("formLogin").addEventListener("submit", async function (evento) {
+    // Iniciar sesión.
+    document.getElementById("formLogin").addEventListener("submit", function (evento) {
       evento.preventDefault();
 
       const nombre = document.getElementById("usuario").value.trim();
       const password = document.getElementById("password").value;
-      const mensaje = document.getElementById("mensaje");
 
       const encontrado = usuarios.find(function (u) {
         return u.usuario.toLowerCase() === nombre.toLowerCase();
       });
 
-      let correcto = false;
-
-      if (encontrado) {
-        const hash = await calcularHash(password, encontrado.salt);
-        correcto = hash === encontrado.hash;
-      }
-
-      if (correcto) {
+      if (encontrado && encontrado.password === password) {
+        usuarioLogueado = encontrado.usuario;
         mensaje.textContent =
           "Bienvenido/a " + encontrado.usuario + ". Rol: " + encontrado.rol + ".";
+
+        // Si es administrador, se muestra el panel para agregar usuarios.
+        const esAdmin = encontrado.rol === "Administrador";
+        panelAdmin.classList.toggle("oculto", !esAdmin);
       } else {
         mensaje.textContent = "Usuario o contraseña incorrectos.";
         document.getElementById("password").value = "";
       }
+
+      dibujarUsuarios();
     });
+
+    // Agregar usuario (solo administrador).
+    document.getElementById("formAgregar").addEventListener("submit", function (evento) {
+      evento.preventDefault();
+
+      const nombre = document.getElementById("nuevoUsuario").value.trim();
+      const password = document.getElementById("nuevaPassword").value;
+      const rol = document.getElementById("nuevoRol").value;
+
+      if (nombre === "" || password === "") {
+        mensajeAdmin.textContent = "Completá usuario y contraseña.";
+        return;
+      }
+
+      const yaExiste = usuarios.some(function (u) {
+        return u.usuario.toLowerCase() === nombre.toLowerCase();
+      });
+
+      if (yaExiste) {
+        mensajeAdmin.textContent = "Ese usuario ya existe.";
+        return;
+      }
+
+      usuarios.push({ usuario: nombre, password: password, rol: rol });
+
+      document.getElementById("formAgregar").reset();
+      mensajeAdmin.textContent = "Usuario agregado.";
+      dibujarUsuarios();
+    });
+
+    // Eliminar usuario (solo administrador).
+    function eliminarUsuario(nombre) {
+      if (nombre.toLowerCase() === usuarioLogueado.toLowerCase()) {
+        mensajeAdmin.textContent = "No podés eliminar tu propia cuenta.";
+        return;
+      }
+
+      const indice = usuarios.findIndex(function (u) {
+        return u.usuario.toLowerCase() === nombre.toLowerCase();
+      });
+
+      if (indice === -1) {
+        return;
+      }
+
+      usuarios.splice(indice, 1);
+      mensajeAdmin.textContent = "Usuario eliminado.";
+      dibujarUsuarios();
+    }
+
+    // Mostrar la lista al abrir la página.
+    dibujarUsuarios();
   </script>
 </body>
 </html>
