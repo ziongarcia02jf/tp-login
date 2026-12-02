@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Login — Demo HTML</title>
+
+  <style>
+    /* ================= ESTILOS ================= */
+    /* Todo el diseño está en este mismo archivo para que sea fácil de estudiar. */
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #eef2f7;
+      color: #1f2937;
+    }
+
+    .tarjeta {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .tarjeta.ancha {
+      max-width: 720px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    h2 {
+      margin: 24px 0 10px;
+      font-size: 18px;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 18px;
+    }
+
+    .ayuda {
+      margin: 0 0 20px;
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    input,
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #ffffff;
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid #3b82f6;
+      border-color: #3b82f6;
+    }
+
+    button {
+      padding: 11px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button.peligro {
+      background: #dc2626;
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    button.peligro:hover {
+      background: #b91c1c;
+    }
+
+    button.secundario {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+
+    button.secundario:hover {
+      background: #d1d5db;
+    }
+
+    .mensaje {
+      min-height: 20px;
+      margin: 14px 0 0;
+      font-size: 14px;
+      font-weight: bold;
+      color: #dc2626;
+    }
+
+    .mensaje.exito {
+      color: #15803d;
+    }
+
+    .cuentas-demo {
+      margin-top: 22px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .cuentas-demo strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #1f2937;
+    }
+
+    .cuentas-demo p {
+      margin: 4px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      background: #f8fafc;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+
+    .oculto {
+      display: none;
+    }
+
+    .barra-superior {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .barra-superior h1 {
+      margin: 0;
+    }
+
+    .datos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .dato {
+      padding: 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+    }
+
+    .dato span {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .dato strong {
+      font-size: 15px;
+    }
+
+    @media (max-width: 480px) {
+      .datos {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= VISTA 1: LOGIN ================= -->
+  <section id="vistaLogin" class="tarjeta">
+    <h1>Iniciar sesión</h1>
+    <p class="ayuda">Demo escolar con dos roles: usuario común y administrador.</p>
+
+    <form id="formLogin" autocomplete="off">
+      <label>
+        Usuario
+        <input type="text" id="loginUsuario" maxlength="20" required>
+      </label>
+
+      <label>
+        Contraseña
+        <input type="password" id="loginPassword" maxlength="100" required>
+      </label>
+
+      <button type="submit">Entrar</button>
+    </form>
+
+    <p id="mensajeLogin" class="mensaje"></p>
+
+    <div class="cuentas-demo">
+      <strong>Cuentas de prueba</strong>
+      <p>Administrador: <b>admin</b> / <b>admin123</b></p>
+      <p>Usuario común: <b>usuario</b> / <b>usuario123</b></p>
+    </div>
+  </section>
+
+  <!-- ================= VISTA 2: PANEL DE USUARIO ================= -->
+  <section id="vistaUsuario" class="tarjeta oculto">
+    <div class="barra-superior">
+      <h1>Panel de usuario</h1>
+      <button type="button" class="secundario" id="btnSalirUsuario">Cerrar sesión</button>
+    </div>
+
+    <p class="ayuda">Estás dentro del sistema con una cuenta común.</p>
+
+    <div class="datos">
+      <div class="dato">
+        <span>Usuario</span>
+        <strong id="usuarioNombre"></strong>
+      </div>
+      <div class="dato">
+        <span>Rol</span>
+        <strong id="usuarioRol"></strong>
+      </div>
+      <div class="dato">
+        <span>Último acceso</span>
+        <strong id="usuarioUltimoAcceso"></strong>
+      </div>
+      <div class="dato">
+        <span>Sesión iniciada</span>
+        <strong id="usuarioSesion"></strong>
+      </div>
+    </div>
+
+    <p class="ayuda">
+      Un usuario común solo puede ver sus datos. Para administrar cuentas
+      hay que iniciar sesión con el rol Administrador.
+    </p>
+  </section>
+
+  <!-- ================= VISTA 3: PANEL DE ADMINISTRADOR ================= -->
+  <section id="vistaAdmin" class="tarjeta ancha oculto">
+    <div class="barra-superior">
+      <h1>Panel de administración</h1>
+      <button type="button" class="secundario" id="btnSalirAdmin">Cerrar sesión</button>
+    </div>
+
+    <p class="ayuda">
+      Sesión iniciada como <b id="adminNombre"></b> (Administrador).
+    </p>
+
+    <h2>Usuarios registrados</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Rol</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody id="tablaUsuarios"></tbody>
+    </table>
+
+    <h2>Agregar usuario</h2>
+    <form id="formAgregar" autocomplete="off">
+      <label>
+        Nombre de usuario
+        <input type="text" id="nuevoUsuario" maxlength="20" required>
+      </label>
+
+      <label>
+        Contraseña (mínimo 8 caracteres)
+        <input type="password" id="nuevaPassword" maxlength="100" required>
+      </label>
+
+      <label>
+        Rol
+        <select id="nuevoRol">
+          <option value="Usuario">Usuario común</option>
+          <option value="Administrador">Administrador</option>
+        </select>
+      </label>
+
+      <button type="submit">Agregar usuario</button>
+    </form>
+
+    <p id="mensajeAdmin" class="mensaje"></p>
+  </section>
+
+  <script>
+    "use strict";
+
+    /* =========================================================
+       1. CONFIGURACIÓN
+       ========================================================= */
+
+    const CLAVE_USUARIOS = "sistemaLoginUsuarios";
+    const CLAVE_SESION = "sistemaLoginSesion";
+    const ITERACIONES = 100000;       // Cuantas más iteraciones, más difícil de atacar (y más lento el login).
+    const MAX_INTENTOS = 5;           // Intentos fallidos permitidos antes del bloqueo.
+    const BLOQUEO_MS = 30000;         // Duración del bloqueo: 30 segundos.
+
+    /*
+      Usuarios de demostración.
+      La contraseña NO está escrita acá: solo está guardado su hash PBKDF2-SHA256.
+      - "salt": valor aleatorio distinto para cada usuario.
+      - "hash": resultado de PBKDF2(contraseña + salt, 100.000 iteraciones).
+      Aunque alguien lea este archivo, no puede ver las contraseñas.
+    */
+    const USUARIOS_DEMO = [
+      {
+        usuario: "admin",
+        rol: "Administrador",
+        salt: "9l1YUQk2XRAZ8GjrZsXlIw==",
+        hash: "c6UPSp/J8hkEQDAd5Xjsm9V2o/f625wq3LUTXiFIX/g="
+      },
+      {
+        usuario: "usuario",
+        rol: "Usuario",
+        salt: "NzgM/lvFglJEEJJcc9+JNQ==",
+        hash: "0eWQDUTuV8DnkqispvDZXS49dmxtZBRasbP6tKyg/7I="
+      }
+    ];
+
+    // Salt de relleno: se usa cuando el usuario no existe, para tardar lo mismo.
+    const SALT_FALSO = "AAAAAAAAAAAAAAAAAAAAAA==";
+
+    // Variables de control de la sesión y de los intentos fallidos.
+    let usuarioActual = null;
+    let intentosFallidos = 0;
+    let bloqueadoHasta = 0;
+
+    /* =========================================================
+       2. UTILIDADES DE CRIPTOGRAFÍA
+       ========================================================= */
+
+    // Convierte un texto a bytes (UTF-8).
+    function textoABytes(texto) {
+      return new TextEncoder().encode(texto);
+    }
+
+    // Convierte Base64 a bytes.
+    function base64ABytes(base64) {
+      const binario = atob(base64);
+      const bytes = new Uint8Array(binario.length);
+      for (let i = 0; i < binario.length; i++) {
+        bytes[i] = binario.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    // Convierte bytes a Base64.
+    function bytesABase64(bytes) {
+      let binario = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binario += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binario);
+    }
+
+    /*
+      Calcula el hash de una contraseña usando PBKDF2 + SHA-256.
+      Es una función asíncrona porque el navegador hace el cálculo
+      en segundo plano (Web Crypto API).
+    */
+    async function calcularHash(password, saltBase64) {
+      const salt = base64ABytes(saltBase64);
+
+      // Importamos la contraseña como clave para PBKDF2.
+      const clave = await crypto.subtle.importKey(
+        "raw",
+        textoABytes(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+      );
+
+      // Derivamos 256 bits (32 bytes) de hash.
+      const bits = await crypto.subtle.deriveBits(
+        {
+          name: "PBKDF2",
+          salt: salt,
+          iterations: ITERACIONES,
+          hash: "SHA-256"
+        },
+        clave,
+        256
+      );
+
+      return bytesABase64(new Uint8Array(bits));
+    }
+
+    /*
+      Compara dos textos en tiempo constante.
+      Así el tiempo de comparación no revela en qué posición
+      se diferencian los hashes.
+    */
+    function comparacionSegura(a, b) {
+      if (a.length !== b.length) {
+        return false;
+      }
+
+      let diferencia = 0;
+      for (let i = 0; i < a.length; i++) {
+        diferencia |= a.charCodeAt(i) ^ b.charCodeAt(i);
+      }
+      return diferencia === 0;
+    }
+
+    /* =========================================================
+       3. ALMACENAMIENTO DE USUARIOS
+       ========================================================= */
+
+    /*
+      Los usuarios se guardan en localStorage.
+      Solo se guardan usuario, rol, salt y hash: nunca la contraseña.
+    */
+
+    function guardarUsuarios(lista) {
+      localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(lista));
+    }
+
+    function cargarUsuarios() {
+      const guardados = localStorage.getItem(CLAVE_USUARIOS);
+
+      if (guardados) {
+        try {
+          const lista = JSON.parse(guardados);
+          if (Array.isArray(lista) && lista.length > 0) {
+            return lista;
+          }
+        } catch (error) {
+          // Si los datos están dañados, se vuelven a crear los de demo.
+        }
+      }
+
+      // Primera ejecución: creamos los usuarios de demostración.
+      const copiaDemo = USUARIOS_DEMO.map(function (u) {
+        return { usuario: u.usuario, rol: u.rol, salt: u.salt, hash: u.hash };
+      });
+      guardarUsuarios(copiaDemo);
+      return copiaDemo;
+    }
+
+    function buscarUsuario(nombre) {
+      const lista = cargarUsuarios();
+      const nombreBuscado = nombre.toLowerCase();
+
+      return lista.find(function (u) {
+        return u.usuario.toLowerCase() === nombreBuscado;
+      });
+    }
+
+    /* =========================================================
+       4. ELEMENTOS DE LA PÁGINA
+       ========================================================= */
+
+    const vistaLogin = document.getElementById("vistaLogin");
+    const vistaUsuario = document.getElementById("vistaUsuario");
+    const vistaAdmin = document.getElementById("vistaAdmin");
+
+    const formLogin = document.getElementById("formLogin");
+    const loginUsuario = document.getElementById("loginUsuario");
+    const loginPassword = document.getElementById("loginPassword");
+    const mensajeLogin = document.getElementById("mensajeLogin");
+
+    const usuarioNombre = document.getElementById("usuarioNombre");
+    const usuarioRol = document.getElementById("usuarioRol");
+    const usuarioUltimoAcceso = document.getElementById("usuarioUltimoAcceso");
+    const usuarioSesion = document.getElementById("usuarioSesion");
+
+    const adminNombre = document.getElementById("adminNombre");
+    const tablaUsuarios = document.getElementById("tablaUsuarios");
+    const formAgregar = document.getElementById("formAgregar");
+    const nuevoUsuario = document.getElementById("nuevoUsuario");
+    const nuevaPassword = document.getElementById("nuevaPassword");
+    const nuevoRol = document.getElementById("nuevoRol");
+    const mensajeAdmin = document.getElementById("mensajeAdmin");
+
+    /* =========================================================
+       5. NAVEGACIÓN ENTRE VISTAS
+       ========================================================= */
+
+    function ocultarTodasLasVistas() {
+      vistaLogin.classList.add("oculto");
+      vistaUsuario.classList.add("oculto");
+      vistaAdmin.classList.add("oculto");
+    }
+
+    function mostrarVistaLogin() {
+      ocultarTodasLasVistas();
+      vistaLogin.classList.remove("oculto");
+      mensajeLogin.textContent = "";
+      mensajeLogin.classList.remove("exito");
+      loginPassword.value = "";
+      loginUsuario.focus();
+    }
+
+    function mostrarPanel(usuario) {
+      ocultarTodasLasVistas();
+
+      if (usuario.rol === "Administrador") {
+        vistaAdmin.classList.remove("oculto");
+        adminNombre.textContent = usuario.usuario;
+        dibujarTablaUsuarios();
+      } else {
+        vistaUsuario.classList.remove("oculto");
+        usuarioNombre.textContent = usuario.usuario;
+        usuarioRol.textContent = usuario.rol;
+        usuarioSesion.textContent = new Date().toLocaleString("es-AR");
+        usuarioUltimoAcceso.textContent = obtenerUltimoAcceso(usuario.usuario);
+      }
+
+      guardarUltimoAcceso(usuario.usuario);
+    }
+
+    // El "último acceso" se lee ANTES de guardar el acceso actual.
+    function obtenerUltimoAcceso(nombre) {
+      const valor = localStorage.getItem("ultimoAcceso_" + nombre.toLowerCase());
+      return valor ? new Date(valor).toLocaleString("es-AR") : "Primer ingreso";
+    }
+
+    function guardarUltimoAcceso(nombre) {
+      localStorage.setItem(
+        "ultimoAcceso_" + nombre.toLowerCase(),
+        new Date().toISOString()
+      );
+    }
+
+    /* =========================================================
+       6. INICIO DE SESIÓN
+       ========================================================= */
+
+    formLogin.addEventListener("submit", async function (evento) {
+      evento.preventDefault();
+
+      // Si está bloqueado, no dejamos intentar todavía.
+      if (Date.now() < bloqueadoHasta) {
+        const segundos = Math.ceil((bloqueadoHasta - Date.now()) / 1000);
+        mostrarMensajeLogin("Demasiados intentos. Esperá " + segundos + " segundos.");
+        return;
+      }
+
+      const nombre = loginUsuario.value.trim();
+      const password = loginPassword.value;
+
+      // Validación básica de los campos.
+      if (nombre === "" || password === "") {
+        mostrarMensajeLogin("Completá usuario y contraseña.");
+        return;
+      }
+
+      const usuario = buscarUsuario(nombre);
+      let esCorrecto = false;
+
+      if (usuario) {
+        // Calculamos el hash de la contraseña escrita y lo comparamos.
+        const hashIngresado = await calcularHash(password, usuario.salt);
+        esCorrecto = comparacionSegura(hashIngresado, usuario.hash);
+      } else {
+        // Si el usuario no existe, calculamos un hash de todos modos.
+        // Así el tiempo de respuesta no revela si el usuario existe o no.
+        await calcularHash(password, SALT_FALSO);
+      }
+
+      if (!esCorrecto) {
+        intentosFallidos++;
+
+        if (intentosFallidos >= MAX_INTENTOS) {
+          bloqueadoHasta = Date.now() + BLOQUEO_MS;
+          intentosFallidos = 0;
+          mostrarMensajeLogin("Demasiados intentos fallidos. Esperá 30 segundos.");
+        } else {
+          const restantes = MAX_INTENTOS - intentosFallidos;
+          mostrarMensajeLogin(
+            "Usuario o contraseña incorrectos. Intentos restantes: " + restantes + "."
+          );
+        }
+
+        loginPassword.value = "";
+        return;
+      }
+
+      // Login correcto.
+      intentosFallidos = 0;
+      usuarioActual = usuario.usuario;
+
+      // Guardamos la sesión SIN contraseña. sessionStorage se borra al cerrar la pestaña.
+      sessionStorage.setItem(
+        CLAVE_SESION,
+        JSON.stringify({
+          usuario: usuario.usuario,
+          rol: usuario.rol
+        })
+      );
+
+      formLogin.reset();
+      mensajeLogin.textContent = "";
+      mensajeLogin.classList.remove("exito");
+      mostrarPanel(usuario);
+    });
+
+    /* =========================================================
+       7. CERRAR SESIÓN
+       ========================================================= */
+
+    function cerrarSesion() {
+      usuarioActual = null;
+      sessionStorage.removeItem(CLAVE_SESION);
+      formLogin.reset();
+      mostrarVistaLogin();
+    }
+
+    document.getElementById("btnSalirUsuario").addEventListener("click", cerrarSesion);
+    document.getElementById("btnSalirAdmin").addEventListener("click", cerrarSesion);
+
+    /* =========================================================
+       8. PANEL DE ADMINISTRADOR: LISTAR USUARIOS
+       ========================================================= */
+
+    function dibujarTablaUsuarios() {
+      const lista = cargarUsuarios();
+      tablaUsuarios.innerHTML = ""; // Vaciamos la tabla.
+
+      lista.forEach(function (u) {
+        const fila = document.createElement("tr");
+
+        const celdaUsuario = document.createElement("td");
+        celdaUsuario.textContent = u.usuario; // textContent evita inyectar HTML.
+
+        const celdaRol = document.createElement("td");
+        celdaRol.textContent = u.rol;
+
+        const celdaAccion = document.createElement("td");
+        const botonEliminar = document.createElement("button");
+        botonEliminar.type = "button";
+        botonEliminar.className = "peligro";
+        botonEliminar.textContent = "Eliminar";
+        botonEliminar.addEventListener("click", function () {
+          eliminarUsuario(u.usuario);
+        });
+        celdaAccion.appendChild(botonEliminar);
+
+        fila.appendChild(celdaUsuario);
+        fila.appendChild(celdaRol);
+        fila.appendChild(celdaAccion);
+        tablaUsuarios.appendChild(fila);
+      });
+    }
+
+    /* =========================================================
+       9. PANEL DE ADMINISTRADOR: AGREGAR USUARIO
+       ========================================================= */
+
+    formAgregar.addEventListener("submit", async function (evento) {
+      evento.preventDefault();
+
+      const nombre = nuevoUsuario.value.trim();
+      const password = nuevaPassword.value;
+      const rol = nuevoRol.value;
+
+      // Validaciones.
+      if (!/^[a-zA-Z0-9._-]{3,20}$/.test(nombre)) {
+        mostrarMensajeAdmin(
+          "El usuario debe tener entre 3 y 20 caracteres: letras, números, punto, guion o guion bajo."
+        );
+        return;
+      }
+
+      if (password.length < 8) {
+        mostrarMensajeAdmin("La contraseña debe tener al menos 8 caracteres.");
+        return;
+      }
+
+      if (rol !== "Usuario" && rol !== "Administrador") {
+        mostrarMensajeAdmin("Rol inválido.");
+        return;
+      }
+
+      if (buscarUsuario(nombre)) {
+        mostrarMensajeAdmin("Ese nombre de usuario ya existe.");
+        return;
+      }
+
+      // Generamos un salt aleatorio nuevo para este usuario.
+      const salt = bytesABase64(crypto.getRandomValues(new Uint8Array(16)));
+      const hash = await calcularHash(password, salt);
+
+      // Guardamos el usuario (sin la contraseña).
+      const lista = cargarUsuarios();
+      lista.push({
+        usuario: nombre,
+        rol: rol,
+        salt: salt,
+        hash: hash
+      });
+      guardarUsuarios(lista);
+
+      formAgregar.reset();
+      dibujarTablaUsuarios();
+      mostrarMensajeAdmin("Usuario agregado correctamente.", true);
+    });
+
+    /* =========================================================
+       10. PANEL DE ADMINISTRADOR: ELIMINAR USUARIO
+       ========================================================= */
+
+    function eliminarUsuario(nombre) {
+      const lista = cargarUsuarios();
+      const objetivo = lista.find(function (u) {
+        return u.usuario.toLowerCase() === nombre.toLowerCase();
+      });
+
+      if (!objetivo) {
+        mostrarMensajeAdmin("El usuario ya no existe.");
+        dibujarTablaUsuarios();
+        return;
+      }
+
+      // No se puede eliminar la propia cuenta.
+      if (usuarioActual && objetivo.usuario.toLowerCase() === usuarioActual.toLowerCase()) {
+        mostrarMensajeAdmin("No podés eliminar tu propia cuenta.");
+        return;
+      }
+
+      // No se puede eliminar al último administrador.
+      if (objetivo.rol === "Administrador") {
+        const cantidadAdmins = lista.filter(function (u) {
+          return u.rol === "Administrador";
+        }).length;
+
+        if (cantidadAdmins <= 1) {
+          mostrarMensajeAdmin("No se puede eliminar al último administrador.");
+          return;
+        }
+      }
+
+      const listaNueva = lista.filter(function (u) {
+        return u.usuario.toLowerCase() !== nombre.toLowerCase();
+      });
+
+      guardarUsuarios(listaNueva);
+      dibujarTablaUsuarios();
+      mostrarMensajeAdmin("Usuario eliminado.", true);
+    }
+
+    /* =========================================================
+       11. MENSAJES
+       ========================================================= */
+
+    function mostrarMensajeLogin(texto, esExito) {
+      mensajeLogin.textContent = texto;
+      mensajeLogin.classList.toggle("exito", esExito === true);
+    }
+
+    function mostrarMensajeAdmin(texto, esExito) {
+      mensajeAdmin.textContent = texto;
+      mensajeAdmin.classList.toggle("exito", esExito === true);
+    }
+
+    /* =========================================================
+       12. INICIO DE LA APLICACIÓN
+       ========================================================= */
+
+    function iniciarAplicacion() {
+      // Verificamos que el navegador tenga la API de criptografía.
+      if (!window.crypto || !window.crypto.subtle) {
+        mostrarMensajeLogin(
+          "Este navegador no permite criptografía en archivos locales. " +
+          "Probá con Chrome, Edge o Firefox actualizado."
+        );
+        formLogin.querySelector("button").disabled = true;
+        return;
+      }
+
+      // Si había una sesión abierta en esta pestaña, la restauramos.
+      const sesionGuardada = sessionStorage.getItem(CLAVE_SESION);
+
+      if (sesionGuardada) {
+        try {
+          const datos = JSON.parse(sesionGuardada);
+          const usuario = buscarUsuario(datos.usuario);
+
+          if (usuario) {
+            usuarioActual = usuario.usuario;
+            mostrarPanel(usuario);
+            return;
+          }
+        } catch (error) {
+          sessionStorage.removeItem(CLAVE_SESION);
+        }
+      }
+
+      mostrarVistaLogin();
+    }
+
+    iniciarAplicacion();
+  </script>
+</body>
+</html>
