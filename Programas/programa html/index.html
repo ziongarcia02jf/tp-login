@@ -169,6 +169,11 @@
       Demo escolar: las contraseñas se guardan y se muestran en texto
       a propósito, para poder verlas en la lista. En un sistema real
       las contraseñas NUNCA se guardan ni se muestran así.
+
+      Todo funciona en el navegador, así que alguien con conocimientos
+      puede cambiar los datos desde las herramientas del navegador.
+      Las comprobaciones de rol evitan los engaños simples, pero una
+      demo del lado del cliente nunca puede ser 100% segura.
     */
     const USUARIOS_INICIALES = [
       { usuario: "admin", password: "admin123", rol: "Administrador" },
@@ -177,16 +182,41 @@
 
     const CLAVE_GUARDADO = "usuariosLoginDemo";
 
+    // Revisa que un usuario cargado tenga la forma esperada.
+    // Devuelve null si el dato está roto.
+    function normalizarUsuario(dato) {
+      if (!dato || typeof dato !== "object") {
+        return null;
+      }
+
+      const usuario = typeof dato.usuario === "string" ? dato.usuario.trim() : "";
+      const password = typeof dato.password === "string" ? dato.password : "";
+      const rol = dato.rol === "Administrador" ? "Administrador" : "Usuario";
+
+      if (usuario === "" || password === "") {
+        return null;
+      }
+
+      return { usuario: usuario, password: password, rol: rol };
+    }
+
     // Carga los usuarios guardados en el navegador.
-    // Si todavía no hay nada guardado, usa los usuarios de prueba.
+    // Si no hay nada válido, usa los usuarios de prueba.
     function cargarUsuarios() {
       try {
         const guardados = localStorage.getItem(CLAVE_GUARDADO);
 
         if (guardados) {
           const lista = JSON.parse(guardados);
+
           if (Array.isArray(lista)) {
-            return lista;
+            const validos = lista
+              .map(normalizarUsuario)
+              .filter(function (u) { return u !== null; });
+
+            if (validos.length > 0) {
+              return validos;
+            }
           }
         }
       } catch (error) {
@@ -215,6 +245,11 @@
     const mensaje = document.getElementById("mensaje");
     const mensajeAdmin = document.getElementById("mensajeAdmin");
 
+    // Devuelve true solo si hay una sesión de administrador.
+    function esAdministrador() {
+      return usuarioLogueado !== null && usuarioLogueado.rol === "Administrador";
+    }
+
     // Dibuja la lista de usuarios en la tabla.
     function dibujarUsuarios() {
       tablaUsuarios.innerHTML = "";
@@ -234,7 +269,7 @@
         const celdaAccion = document.createElement("td");
 
         // El botón Eliminar solo lo ve el administrador.
-        if (panelAdmin.classList.contains("oculto") === false) {
+        if (esAdministrador()) {
           const boton = document.createElement("button");
           boton.type = "button";
           boton.textContent = "Eliminar";
@@ -264,18 +299,18 @@
       });
 
       if (encontrado && encontrado.password === password) {
-        usuarioLogueado = encontrado.usuario;
+        usuarioLogueado = encontrado;
         mensaje.textContent =
           "Bienvenido/a " + encontrado.usuario + ". Rol: " + encontrado.rol + ".";
-
-        // Si es administrador, se muestra el panel para agregar usuarios.
-        const esAdmin = encontrado.rol === "Administrador";
-        panelAdmin.classList.toggle("oculto", !esAdmin);
       } else {
+        // Si el login falla, se cierra cualquier sesión anterior.
+        usuarioLogueado = null;
         mensaje.textContent = "Usuario o contraseña incorrectos.";
         document.getElementById("password").value = "";
       }
 
+      // El panel solo queda visible con una sesión de administrador.
+      panelAdmin.classList.toggle("oculto", !esAdministrador());
       dibujarUsuarios();
     });
 
@@ -283,9 +318,17 @@
     document.getElementById("formAgregar").addEventListener("submit", function (evento) {
       evento.preventDefault();
 
+      // No alcanza con ocultar el panel: hay que comprobar el rol.
+      if (!esAdministrador()) {
+        mensaje.textContent = "Solo un administrador puede agregar usuarios.";
+        return;
+      }
+
       const nombre = document.getElementById("nuevoUsuario").value.trim();
       const password = document.getElementById("nuevaPassword").value;
-      const rol = document.getElementById("nuevoRol").value;
+      const rol = document.getElementById("nuevoRol").value === "Administrador"
+        ? "Administrador"
+        : "Usuario";
 
       if (nombre === "" || password === "") {
         mensajeAdmin.textContent = "Completá usuario y contraseña.";
@@ -311,7 +354,13 @@
 
     // Eliminar usuario (solo administrador).
     function eliminarUsuario(nombre) {
-      if (nombre.toLowerCase() === usuarioLogueado.toLowerCase()) {
+      if (!esAdministrador()) {
+        mensaje.textContent = "Solo un administrador puede eliminar usuarios.";
+        return;
+      }
+
+      if (usuarioLogueado !== null &&
+          nombre.toLowerCase() === usuarioLogueado.usuario.toLowerCase()) {
         mensajeAdmin.textContent = "No podés eliminar tu propia cuenta.";
         return;
       }

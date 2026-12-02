@@ -18,6 +18,7 @@ namespace Programa_login
         List<string[]> usuarios = new List<string[]>();
 
         string usuarioActual = "";
+        bool esAdministrador = false;
 
         // Archivo donde se guardan los usuarios.
         string archivoUsuarios = Application.StartupPath + "\\usuarios.txt";
@@ -26,7 +27,10 @@ namespace Programa_login
         {
             InitializeComponent();
 
-            comboBox1.SelectedIndex = 0;
+            if (comboBox1.Items.Count > 0)
+            {
+                comboBox1.SelectedIndex = 0;
+            }
 
             CargarUsuarios();
             MostrarUsuarios();
@@ -42,7 +46,7 @@ namespace Programa_login
             {
                 if (File.Exists(archivoUsuarios))
                 {
-                    string[] lineas = File.ReadAllLines(archivoUsuarios);
+                    string[] lineas = File.ReadAllLines(archivoUsuarios, Encoding.UTF8);
 
                     for (int i = 0; i < lineas.Length; i++)
                     {
@@ -50,7 +54,21 @@ namespace Programa_login
 
                         if (datos.Length == 3)
                         {
-                            usuarios.Add(new string[] { datos[0], datos[1], datos[2] });
+                            string nombre = datos[0].Trim();
+                            string clave = datos[1];
+                            string rol = datos[2].Trim();
+
+                            // Solo se aceptan los dos roles conocidos.
+                            if (rol != "Usuario" && rol != "Administrador")
+                            {
+                                rol = "Usuario";
+                            }
+
+                            // Se saltean las líneas vacías o rotas.
+                            if (nombre != "" && clave != "")
+                            {
+                                usuarios.Add(new string[] { nombre, clave, rol });
+                            }
                         }
                     }
                 }
@@ -71,21 +89,48 @@ namespace Programa_login
         // Guarda la lista completa en el archivo.
         private void GuardarUsuarios()
         {
+            string temporal = archivoUsuarios + ".tmp";
+
             try
             {
-                using (StreamWriter archivo = new StreamWriter(archivoUsuarios, false))
+                StringBuilder texto = new StringBuilder();
+
+                for (int i = 0; i < usuarios.Count; i++)
                 {
-                    for (int i = 0; i < usuarios.Count; i++)
-                    {
-                        archivo.WriteLine(
-                            usuarios[i][0] + "|" +
-                            usuarios[i][1] + "|" +
-                            usuarios[i][2]);
-                    }
+                    texto.AppendLine(
+                        usuarios[i][0] + "|" +
+                        usuarios[i][1] + "|" +
+                        usuarios[i][2]);
+                }
+
+                // Se escribe primero en un archivo temporal y después se reemplaza,
+                // para no dejar la lista a medias si el programa se cierra.
+                File.WriteAllText(temporal, texto.ToString(), Encoding.UTF8);
+
+                if (File.Exists(archivoUsuarios))
+                {
+                    File.Replace(temporal, archivoUsuarios, null);
+                }
+                else
+                {
+                    File.Move(temporal, archivoUsuarios);
                 }
             }
             catch (Exception)
             {
+                try
+                {
+                    if (File.Exists(temporal))
+                    {
+                        File.Copy(temporal, archivoUsuarios, true);
+                        File.Delete(temporal);
+                        return;
+                    }
+                }
+                catch (Exception)
+                {
+                }
+
                 MessageBox.Show("No se pudo guardar la lista de usuarios.");
             }
         }
@@ -119,6 +164,14 @@ namespace Programa_login
             label10.Visible = mostrar;
         }
 
+        // Revisa que el texto no rompa el formato del archivo.
+        private bool TieneCaracteresInvalidos(string texto)
+        {
+            return texto.Contains("|") ||
+                   texto.Contains("\n") ||
+                   texto.Contains("\r");
+        }
+
         // Botón "ingresar".
         private void button1_Click(object sender, EventArgs e)
         {
@@ -128,34 +181,49 @@ namespace Programa_login
 
             for (int i = 0; i < usuarios.Count; i++)
             {
-                if (usuarios[i][0].ToLower() == nombre.ToLower() &&
+                if (String.Equals(usuarios[i][0], nombre, StringComparison.OrdinalIgnoreCase) &&
                     usuarios[i][1] == clave)
                 {
                     encontrado = true;
                     usuarioActual = usuarios[i][0];
+                    esAdministrador = usuarios[i][2] == "Administrador";
                     label11.Text = "Bienvenido/a " + usuarios[i][0] +
                                    ". Rol: " + usuarios[i][2];
-
-                    // Solo el administrador puede agregar y eliminar.
-                    MostrarPanelAdmin(usuarios[i][2] == "Administrador");
                     break;
                 }
             }
 
             if (!encontrado)
             {
+                // Un login fallido cierra cualquier sesión anterior.
+                usuarioActual = "";
+                esAdministrador = false;
                 label11.Text = "Usuario o contraseña incorrectos.";
                 textBox2.Clear();
-                MostrarPanelAdmin(false);
             }
+
+            // Solo el administrador puede agregar y eliminar.
+            MostrarPanelAdmin(esAdministrador);
+            label10.Text = "";
         }
 
         // Botón "agregar" (solo administrador).
         private void button2_Click(object sender, EventArgs e)
         {
+            if (!esAdministrador)
+            {
+                label10.Text = "Solo un administrador puede agregar usuarios.";
+                return;
+            }
+
             string nombre = textBox3.Text.Trim();
             string clave = textBox4.Text;
-            string rol = comboBox1.SelectedItem.ToString();
+            string rol = "Usuario";
+
+            if (comboBox1.SelectedItem != null)
+            {
+                rol = comboBox1.SelectedItem.ToString();
+            }
 
             if (nombre == "" || clave == "")
             {
@@ -163,9 +231,15 @@ namespace Programa_login
                 return;
             }
 
+            if (TieneCaracteresInvalidos(nombre) || TieneCaracteresInvalidos(clave))
+            {
+                label10.Text = "No se permiten los caracteres | ni saltos de línea.";
+                return;
+            }
+
             for (int i = 0; i < usuarios.Count; i++)
             {
-                if (usuarios[i][0].ToLower() == nombre.ToLower())
+                if (String.Equals(usuarios[i][0], nombre, StringComparison.OrdinalIgnoreCase))
                 {
                     label10.Text = "Ese usuario ya existe.";
                     return;
@@ -183,7 +257,14 @@ namespace Programa_login
         // Botón "eliminar" (solo administrador).
         private void button3_Click(object sender, EventArgs e)
         {
-            if (lstUsuarios.SelectedIndex == -1)
+            if (!esAdministrador)
+            {
+                label10.Text = "Solo un administrador puede eliminar usuarios.";
+                return;
+            }
+
+            if (lstUsuarios.SelectedIndex < 0 ||
+                lstUsuarios.SelectedIndex >= usuarios.Count)
             {
                 label10.Text = "Seleccioná un usuario de la lista.";
                 return;
@@ -191,7 +272,7 @@ namespace Programa_login
 
             string nombre = usuarios[lstUsuarios.SelectedIndex][0];
 
-            if (nombre.ToLower() == usuarioActual.ToLower())
+            if (String.Equals(nombre, usuarioActual, StringComparison.OrdinalIgnoreCase))
             {
                 label10.Text = "No podés eliminar tu propia cuenta.";
                 return;
