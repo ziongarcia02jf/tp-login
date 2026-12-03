@@ -165,16 +165,8 @@
   </div>
 
   <script>
-    /*
-      Demo escolar: las contraseñas se guardan y se muestran en texto
-      a propósito, para poder verlas en la lista. En un sistema real
-      las contraseñas NUNCA se guardan ni se muestran así.
-
-      Todo funciona en el navegador, así que alguien con conocimientos
-      puede cambiar los datos desde las herramientas del navegador.
-      Las comprobaciones de rol evitan los engaños simples, pero una
-      demo del lado del cliente nunca puede ser 100% segura.
-    */
+    // Demo escolar: las contraseñas se ven en texto a propósito.
+    // Como corre en el navegador, se pueden cambiar con F12.
     const USUARIOS_INICIALES = [
       { usuario: "admin", password: "admin123", rol: "Administrador" },
       { usuario: "usuario", password: "usuario123", rol: "Usuario" }
@@ -182,8 +174,7 @@
 
     const CLAVE_GUARDADO = "usuariosLoginDemo";
 
-    // Revisa que un usuario cargado tenga la forma esperada.
-    // Devuelve null si el dato está roto.
+    // Devuelve null si el usuario guardado está roto.
     function normalizarUsuario(dato) {
       if (!dato || typeof dato !== "object") {
         return null;
@@ -200,8 +191,7 @@
       return { usuario: usuario, password: password, rol: rol };
     }
 
-    // Carga los usuarios guardados en el navegador.
-    // Si no hay nada válido, usa los usuarios de prueba.
+    // Si no hay nada guardado, usa los de prueba.
     function cargarUsuarios() {
       try {
         const guardados = localStorage.getItem(CLAVE_GUARDADO);
@@ -220,7 +210,7 @@
           }
         }
       } catch (error) {
-        // Si no se puede leer, se usan los usuarios iniciales.
+        // Si falla, usa los de prueba.
       }
 
       return USUARIOS_INICIALES.map(function (u) {
@@ -233,7 +223,7 @@
       try {
         localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(usuarios));
       } catch (error) {
-        // Si el navegador no permite guardar, la lista sigue funcionando en memoria.
+        // Si no se puede guardar, igual sigue en memoria.
       }
     }
 
@@ -245,12 +235,12 @@
     const mensaje = document.getElementById("mensaje");
     const mensajeAdmin = document.getElementById("mensajeAdmin");
 
-    // Devuelve true solo si hay una sesión de administrador.
+    // true si el que entró es administrador.
     function esAdministrador() {
       return usuarioLogueado !== null && usuarioLogueado.rol === "Administrador";
     }
 
-    // Dibuja la lista de usuarios en la tabla.
+    // Arma la tabla.
     function dibujarUsuarios() {
       tablaUsuarios.innerHTML = "";
 
@@ -309,12 +299,12 @@
         document.getElementById("password").value = "";
       }
 
-      // El panel solo queda visible con una sesión de administrador.
+      // El panel solo se ve con admin.
       panelAdmin.classList.toggle("oculto", !esAdministrador());
       dibujarUsuarios();
     });
 
-    // Agregar usuario (solo administrador).
+    // Agregar usuario.
     document.getElementById("formAgregar").addEventListener("submit", function (evento) {
       evento.preventDefault();
 
@@ -352,7 +342,7 @@
       dibujarUsuarios();
     });
 
-    // Eliminar usuario (solo administrador).
+    // Eliminar usuario.
     function eliminarUsuario(nombre) {
       if (!esAdministrador()) {
         mensaje.textContent = "Solo un administrador puede eliminar usuarios.";

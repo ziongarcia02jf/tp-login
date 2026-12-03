@@ -1,23 +1,14 @@
-# ============================================================
-# LOGIN MUY SIMPLE CON ROLES
-# ------------------------------------------------------------
-# - Al ejecutar el archivo se abre una ventana (F5 en IDLE).
-# - Usuarios de prueba:
-#       admin   / admin123    -> Administrador
-#       usuario / usuario123  -> Usuario
-# - El administrador puede agregar y eliminar usuarios.
-# - Los usuarios se guardan en "usuarios.txt", al lado de este archivo.
-# - Para ejecutar: abrir este archivo y presionar F5,
-#   o escribir en la consola:  python login.py
-# ============================================================
+# Login simple con roles.
+# Cuentas de prueba: admin/admin123 y usuario/usuario123.
+# Se ejecuta con F5 en IDLE o con: python login.py
 
 import os
 import tkinter as tk
 
-# Archivo donde se guardan los usuarios.
+# usuarios.txt, al lado de este archivo.
 ARCHIVO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "usuarios.txt")
 
-# Lista de usuarios. Cada usuario es: [nombre, contraseña, rol]
+# Lista de usuarios: [nombre, contraseña, rol]
 usuarios = []
 
 # Datos de la sesión actual.
@@ -43,13 +34,13 @@ def cargar_usuarios():
                 if len(datos) == 3 and datos[0] != "" and datos[1] != "":
                     rol = datos[2]
 
-                    # Si el rol no es válido, se toma como Usuario.
+                    # Rol desconocido = Usuario.
                     if rol != "Usuario" and rol != "Administrador":
                         rol = "Usuario"
 
                     usuarios.append([datos[0], datos[1], rol])
 
-    # Si el archivo no existe o está vacío, se crean los usuarios de prueba.
+    # Si no hay usuarios, se crean los de prueba.
     if len(usuarios) == 0:
         usuarios = [
             ["admin", "admin123", "Administrador"],
@@ -131,7 +122,7 @@ def agregar():
         mensaje_admin.config(text="Completá usuario y contraseña.")
         return
 
-    # Estos caracteres rompen el formato del archivo.
+    # Estos caracteres rompen el archivo.
     if ("|" in nombre or "|" in clave or
             "\n" in nombre or "\n" in clave or
             "\r" in nombre or "\r" in clave):
@@ -211,7 +202,7 @@ tk.Label(ventana, text="Usuarios y contraseñas",
 lista_usuarios = tk.Listbox(ventana, font=("Arial", 10))
 lista_usuarios.place(x=270, y=90, width=330, height=280)
 
-# --- PANEL DEL ADMINISTRADOR (empieza oculto) ---
+# --- PANEL DEL ADMINISTRADOR ---
 panel_admin = tk.Frame(ventana)
 
 tk.Label(panel_admin, text="Agregar usuario",

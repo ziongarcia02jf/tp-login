@@ -13,14 +13,13 @@ namespace Programa_login
 {
     public partial class Form1 : Form
     {
-        // Lista simple de usuarios.
-        // Cada usuario es: [0] = nombre, [1] = contraseña, [2] = rol.
+        // Cada usuario es: nombre, contraseña, rol.
         List<string[]> usuarios = new List<string[]>();
 
         string usuarioActual = "";
         bool esAdministrador = false;
 
-        // Archivo donde se guardan los usuarios.
+        // Archivo de usuarios.
         string archivoUsuarios = Application.StartupPath + "\\usuarios.txt";
 
         public Form1()
@@ -30,11 +29,10 @@ namespace Programa_login
             CargarUsuarios();
             MostrarUsuarios();
 
-            // El panel de administrador empieza oculto.
             MostrarPanelAdmin(false);
         }
 
-        // Lee los usuarios guardados. Si no hay archivo, crea los de prueba.
+        // Si no hay archivo, usa los de prueba.
         private void CargarUsuarios()
         {
             try
@@ -81,7 +79,7 @@ namespace Programa_login
             }
         }
 
-        // Guarda la lista completa en el archivo.
+        // Guarda en usuarios.txt.
         private void GuardarUsuarios()
         {
             string temporal = archivoUsuarios + ".tmp";
@@ -98,8 +96,8 @@ namespace Programa_login
                         usuarios[i][2]);
                 }
 
-                // Se escribe primero en un archivo temporal y después se reemplaza,
-                // para no dejar la lista a medias si el programa se cierra.
+                // Escribe en un .tmp y después lo reemplaza, para no dejar
+                // la lista a medias si el programa se cierra.
                 File.WriteAllText(temporal, texto.ToString(), Encoding.UTF8);
 
                 if (File.Exists(archivoUsuarios))
@@ -130,7 +128,6 @@ namespace Programa_login
             }
         }
 
-        // Muestra la lista de usuarios en el ListBox.
         private void MostrarUsuarios()
         {
             lstUsuarios.Items.Clear();
@@ -144,7 +141,6 @@ namespace Programa_login
             }
         }
 
-        // Muestra u oculta los controles de administrador.
         private void MostrarPanelAdmin(bool mostrar)
         {
             label6.Visible = mostrar;
@@ -160,7 +156,7 @@ namespace Programa_login
             label10.Visible = mostrar;
         }
 
-        // Revisa que el texto no rompa el formato del archivo.
+        // Revisa que no tenga | ni saltos de línea.
         private bool TieneCaracteresInvalidos(string texto)
         {
             return texto.Contains("|") ||
@@ -168,7 +164,7 @@ namespace Programa_login
                    texto.Contains("\r");
         }
 
-        // Botón "ingresar".
+        // Botón ingresar.
         private void button1_Click(object sender, EventArgs e)
         {
             string nombre = textBox1.Text.Trim();
@@ -198,12 +194,12 @@ namespace Programa_login
                 textBox2.Clear();
             }
 
-            // Solo el administrador puede agregar y eliminar.
+            // Solo el admin puede agregar y eliminar.
             MostrarPanelAdmin(esAdministrador);
             label10.Text = "";
         }
 
-        // Botón "agregar" (solo administrador).
+        // Botón agregar.
         private void button2_Click(object sender, EventArgs e)
         {
             if (!esAdministrador)
@@ -251,7 +247,7 @@ namespace Programa_login
             label10.Text = "Usuario agregado.";
         }
 
-        // Botón "eliminar" (solo administrador).
+        // Botón eliminar.
         private void button3_Click(object sender, EventArgs e)
         {
             if (!esAdministrador)
